@@ -120,6 +120,62 @@
   })});
   if(q) q.addEventListener('input',filter);
 
+  function attachHScroll(el){
+    if(!el||el.closest('.h-scroll-host'))return;
+    var host=document.createElement('div');
+    host.className='h-scroll-host';
+    el.parentNode.insertBefore(host,el);
+    host.appendChild(el);
+    var bar=document.createElement('div');
+    bar.className='h-scroll-bar';
+    bar.setAttribute('aria-hidden','true');
+    var thumb=document.createElement('div');
+    thumb.className='h-scroll-thumb';
+    bar.appendChild(thumb);
+    host.appendChild(bar);
+    function sync(){
+      var sw=el.scrollWidth,cw=el.clientWidth,sl=el.scrollLeft;
+      var overflow=sw>cw+2;
+      host.classList.toggle('has-h-scroll',overflow);
+      if(!overflow)return;
+      var tw=bar.clientWidth,th=Math.max(28,tw*cw/sw),max=Math.max(0,tw-th);
+      var x=(sw-cw)>0?max*sl/(sw-cw):0;
+      thumb.style.width=th+'px';
+      thumb.style.transform='translateX('+x+'px)';
+    }
+    el.addEventListener('scroll',sync,{passive:true});
+    window.addEventListener('resize',sync);
+    if(window.visualViewport) window.visualViewport.addEventListener('resize',sync);
+    bar.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      var rect=bar.getBoundingClientRect();
+      function at(clientX){
+        var tw=bar.clientWidth,th=thumb.offsetWidth,max=Math.max(0,tw-th);
+        var x=clientX-rect.left-th/2;
+        if(x<0)x=0;if(x>max)x=max;
+        var sw=el.scrollWidth,cw=el.clientWidth;
+        el.scrollLeft=(sw-cw)*x/max;
+      }
+      at(e.clientX);
+      function move(ev){at(ev.clientX)}
+      function up(){
+        document.removeEventListener('pointermove',move);
+        document.removeEventListener('pointerup',up);
+      }
+      document.addEventListener('pointermove',move);
+      document.addEventListener('pointerup',up);
+    });
+    sync();
+    setTimeout(sync,400);
+    setTimeout(sync,1200);
+    return sync;
+  }
+  var hScrollSyncs=[];
+  document.querySelectorAll('.table-wrap, pre.code, pre.tree').forEach(function(el){
+    var s=attachHScroll(el);if(s)hScrollSyncs.push(s);
+  });
+  window.addEventListener('load',function(){hScrollSyncs.forEach(function(s){s()})});
+
   var lb=document.getElementById('lightbox');
   if(!lb)return;
   var lbImg=lb.querySelector('img'),lbCap=lb.querySelector('p'),idx=0,lastFocus=null;
