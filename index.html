@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multiple Linear Regression — Six Joints to End-Effector Position | Mohammad Rohaan</title>
+<meta name="description" content="Three ordinary-least-squares models that map six manipulator joint readings to end-effector X, Y and Z. On a 1,002-row test set, Z is the closest axis, with R² 0.9787. Mohammad Rohaan, 22I-2327.">
+<meta name="author" content="Mohammad Rohaan">
+<meta name="theme-color" content="#140c10">
+<link rel="canonical" href="https://rohaan2802.github.io/Linear_Regression/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multiple Linear Regression — Six Joints to End-Effector Position">
+<meta property="og:description" content="Three ordinary-least-squares models that map six manipulator joint readings to end-effector X, Y and Z. Test R² for Z is 0.9787.">
+<meta property="og:url" content="https://rohaan2802.github.io/Linear_Regression/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>(function(){try{var t=localStorage.getItem('lr-theme');var q=new URLSearchParams(location.search).get('theme');if(q==='dark'||q==='light')t=q;if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Linear Regression home"><span class="brand-logo">LR</span><span>Linear Regression</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#links">Links</a></li>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#inside">Inside</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#models">Models</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#files">Files</a></li>
+      <li><a href="#gallery">Screenshots</a></li>
+      <li><a href="#structure">Structure</a></li>
+      <li><a href="#run">How to run</a></li>
+      <li><a href="#license">License</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="hero wrap reveal" id="top">
+  <span class="eyebrow">Six joints → X, Y, Z · 22I-2327</span>
+  <h1>Multiple linear regression for end-effector position</h1>
+  <p class="lead">I fitted three ordinary-least-squares models that map a manipulator’s six joint readings to Cartesian X, Y and Z. On the 1,002-row test set, Z comes out closest, with R² 0.9787. A re-run of the same fit matches the original notebook.</p>
+  <div class="badges">
+    <img src="https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python 3" width="110" height="28">
+    <img src="https://img.shields.io/badge/scikit--learn-LinearRegression-F7931E?style=for-the-badge&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn LinearRegression" width="268" height="28">
+    <img src="https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&amp;logo=jupyter&amp;logoColor=white" alt="Jupyter Notebook" width="178" height="28">
+    <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License: MIT" width="104" height="28">
+  </div>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/rohaan2802/Linear_Regression">Open the repository</a>
+    <a class="btn btn-ghost" href="https://github.com/rohaan2802/Linear_Regression/archive/refs/heads/main.zip">Download ZIP</a>
+    <a class="btn btn-ghost" href="#gallery">View screenshots</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>OLS models, one per axis</span></div>
+    <div class="stat"><b>3,998</b><span>Training rows</span></div>
+    <div class="stat"><b>1,002</b><span>Test rows</span></div>
+    <div class="stat"><b>0.9787</b><span>Test R² for Z, the closest axis</span></div>
+  </div>
+</div>
+
+<section id="links" class="wrap reveal">
+  <h2>Live Links</h2>
+  <p class="sub">The repository, this page, and a ZIP of the current main branch.</p>
+  <div class="table-wrap">
+    <table class="links-table">
+      <thead><tr><th>What</th><th>Link</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Repository</th><td><a href="https://github.com/rohaan2802/Linear_Regression">https://github.com/rohaan2802/Linear_Regression</a></td></tr>
+        <tr><th scope="row">Website</th><td><a href="https://rohaan2802.github.io/Linear_Regression/">https://rohaan2802.github.io/Linear_Regression/</a></td></tr>
+        <tr><th scope="row">Download ZIP</th><td><a href="https://github.com/rohaan2802/Linear_Regression/archive/refs/heads/main.zip">https://github.com/rohaan2802/Linear_Regression/archive/refs/heads/main.zip</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="overview" class="wrap reveal">
+  <h2>Overview</h2>
+  <p class="sub">Forward kinematics from joint angles to pose is trigonometric. This project asks how far a purely linear model can go as a simple stand-in.</p>
+  <p>I fitted three ordinary-least-squares models that map a manipulator’s six joint readings — five revolute joints, <code>Rev1</code> through <code>Rev5</code>, and one prismatic joint, <code>Pris</code> — to the Cartesian end-effector coordinates <code>X</code>, <code>Y</code> and <code>Z</code>. Each axis gets its own equation:</p>
+  <div class="code-wrap">
+    <button class="copy" type="button">Copy</button>
+    <pre class="code"><code>coord = b0 + b1*Rev1 + b2*Rev2 + b3*Rev3 + b4*Rev4 + b5*Rev5 + b6*Pris</code></pre>
+  </div>
+  <p>Each axis is a separate <code>sklearn.linear_model.LinearRegression</code> fit (ordinary least squares, intercept on, no feature scaling). There is no shared multi-output estimator. The Excel files already come as a train/test split — 3,998 and 1,002 rows, nine columns — so I did not call <code>train_test_split</code>. They are not stored in this repository; names and links are in <a href="data/README.md">data/README.md</a>.</p>
+  <p>I re-ran the fit from <a href="src/fit_mlr.py">src/fit_mlr.py</a>. The printed test metrics (four decimal places) and the first ten predictions match the original notebook, which is in <a href="notebooks/multiple_linear_regression.ipynb">notebooks/multiple_linear_regression.ipynb</a>.</p>
+</section>
+
+<section id="inside" class="wrap reveal">
+  <h2>What's Inside</h2>
+  <p class="sub">The notebook, the runnable script, the result files, and the website.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">Notebook</span><h3>multiple_linear_regression.ipynb</h3><p>The cleaned walkthrough: load the two tables, print statistics and correlations, fit the three models, and plot the charts.</p></div>
+    <div class="card"><span class="tag">Script</span><h3>src/fit_mlr.py</h3><p>The same ordinary-least-squares fit, runnable from the command line. It prints the report and writes the files under results/.</p></div>
+    <div class="card"><span class="tag">Data</span><h3>data/README.md</h3><p>File names, row counts, and where to get the two Excel files. The spreadsheets themselves are gitignored.</p></div>
+    <div class="card"><span class="tag">Results</span><h3>results/</h3><p>metrics.csv, equations.txt, predictions_head.csv, and the figures from a fresh run that matches the notebook.</p></div>
+    <div class="card"><span class="tag">Screenshots</span><h3>screenshots/</h3><p>24 images, all 1600×1000, covering the data, the fit, the charts and this website.</p></div>
+    <div class="card"><span class="tag">Website</span><h3>index.html</h3><p>This page. Raspberry and gold, with a dark theme and a light theme, built to be read on a phone as well as a desktop.</p></div>
+  </div>
+</section>
+
+<section id="data" class="wrap reveal">
+  <h2>The Data</h2>
+  <p class="sub">Both files have the same nine columns. The six joint columns are integers; X, Y and Z are floating-point. Training set 3,998 rows, test set 1,002 rows. No missing cells.</p>
+  <h3>Columns</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Column</th><th>Role</th><th>Training values I actually saw</th></tr></thead>
+      <tbody>
+        <tr><td><code>Rev1</code></td><td>Revolute joint</td><td>Only two values: −12 (3,776 rows) and −4 (222 rows)</td></tr>
+        <tr><td><code>Rev2</code></td><td>Revolute joint</td><td>Six values: −20, −12, −4, 4, 12, 20</td></tr>
+        <tr><td><code>Rev3</code></td><td>Revolute joint</td><td>The same six values as Rev2</td></tr>
+        <tr><td><code>Rev4</code></td><td>Revolute joint</td><td>The same six values as Rev2</td></tr>
+        <tr><td><code>Rev5</code></td><td>Revolute joint</td><td>Six values: 70, 78, 86, 94, 102, 110</td></tr>
+        <tr><td><code>Pris</code></td><td>Prismatic joint</td><td>Only three values: 0 (1,332 rows), 7 (1,333) and 14 (1,333)</td></tr>
+        <tr><td><code>X</code>, <code>Y</code>, <code>Z</code></td><td>End-effector position</td><td>Continuous targets</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Training-set summary</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Column</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr></thead>
+      <tbody>
+        <tr><td>Rev1</td><td>−11.5558</td><td>1.8323</td><td>−12</td><td>−4</td></tr>
+        <tr><td>Rev2</td><td>−0.5503</td><td>13.8666</td><td>−20</td><td>20</td></tr>
+        <tr><td>Rev3</td><td>−0.3182</td><td>13.6105</td><td>−20</td><td>20</td></tr>
+        <tr><td>Rev4</td><td>−0.0100</td><td>13.6682</td><td>−20</td><td>20</td></tr>
+        <tr><td>Rev5</td><td>89.9940</td><td>13.6635</td><td>70</td><td>110</td></tr>
+        <tr><td>Pris</td><td>7.0018</td><td>5.7158</td><td>0</td><td>14</td></tr>
+        <tr><td>X</td><td>22.8283</td><td>10.5527</td><td>−1.9378</td><td>54.2720</td></tr>
+        <tr><td>Y</td><td>−4.3798</td><td>12.5314</td><td>−34.8338</td><td>29.8622</td></tr>
+        <tr><td>Z</td><td>35.2404</td><td>14.9007</td><td>−0.5183</td><td>68.1762</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>Rev1</code> barely moves, so its coefficient is weakly identified. Every one of the 1,002 test rows has <code>Rev1 = -4</code>; the test set never uses the −12 value that dominates the training file. <code>Pris</code> is almost evenly split in both files (the test set has 334 rows of each value). On the training set, <code>Y</code> averages −4.38; on the test set it averages 6.74. <code>X</code> and <code>Z</code> stay closer across the split.</p>
+</section>
+
+<section id="models" class="wrap reveal">
+  <h2>How the Models Are Fitted</h2>
+  <p class="sub">The work is in <a href="src/fit_mlr.py">src/fit_mlr.py</a> and in the notebook. The steps are the same in both.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">1</span><h3>Load the two tables</h3><p>Read traindata1.xlsx and testdata1.xlsx. If either file is missing, the script stops and points at data/README.md.</p></div>
+    <div class="card"><span class="tag">2</span><h3>Look at the data</h3><p>Print the shapes, the training statistics and the joint–pose correlations.</p></div>
+    <div class="card"><span class="tag">3</span><h3>Fit one model per axis</h3><p>For X, Y and Z, fit LinearRegression() on the six joints, predict on the test set, and compute MSE, RMSE and R².</p></div>
+    <div class="card"><span class="tag">4</span><h3>Write the report</h3><p>Print the equations and write results/metrics.csv, results/equations.txt and results/predictions_head.csv.</p></div>
+  </div>
+  <p>The sklearn estimator is used with its defaults for this model: the intercept is fitted, and the joints are not standardised. I did not add regularisation, polynomial terms, or a second model family. The point of the exercise is this linear baseline.</p>
+</section>
+
+<section id="results" class="wrap reveal">
+  <h2>Test Results</h2>
+  <p class="sub">Test set, 1,002 rows. The four-decimal figures are exactly what the original notebook printed, and what a fresh run of src/fit_mlr.py prints. Z is the closest of the three.</p>
+  <h3>Test metrics</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Coord</th><th>MSE</th><th>RMSE</th><th>R²</th></tr></thead>
+      <tbody>
+        <tr><td>X</td><td>11.2929</td><td>3.3605</td><td>0.8729</td></tr>
+        <tr><td>Y</td><td>14.1810</td><td>3.7658</td><td>0.8822</td></tr>
+        <tr class="best"><td>Z</td><td>4.3125</td><td>2.0767</td><td>0.9787</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Training correlations of the joints with X, Y and Z</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Joint</th><th>corr(X)</th><th>corr(Y)</th><th>corr(Z)</th></tr></thead>
+      <tbody>
+        <tr><td>Rev1</td><td>0.261</td><td>0.161</td><td>0.187</td></tr>
+        <tr><td>Rev2</td><td>−0.153</td><td>−0.533</td><td>−0.024</td></tr>
+        <tr><td>Rev3</td><td>−0.760</td><td>0.099</td><td>−0.689</td></tr>
+        <tr><td>Rev4</td><td>−0.204</td><td>−0.807</td><td>0.000</td></tr>
+        <tr><td>Rev5</td><td>−0.005</td><td>−0.001</td><td>−0.711</td></tr>
+        <tr><td>Pris</td><td>−0.472</td><td>0.086</td><td>0.002</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The strongest pairs are Rev4 with Y (−0.807), Rev3 with X (−0.760), Rev5 with Z (−0.711) and Rev3 with Z (−0.689). The residual plots still show structure, which is what I would expect from a linear model of a trigonometric relationship: the fit is a useful rough surrogate, especially for Z, but it is not a substitute for forward kinematics.</p>
+  <h3>Learned equations</h3>
+  <div class="code-wrap">
+    <button class="copy" type="button">Copy</button>
+    <pre class="code"><code>X = 29.7374 + 0.0565×Rev1 - 0.0951×Rev2 - 0.5845×Rev3 - 0.1582×Rev4 - 0.0043×Rev5 - 0.8729×Pris
+Y = -5.6235 + 0.0268×Rev1 - 0.4833×Rev2 + 0.1079×Rev3 - 0.7391×Rev4 + 0.0000×Rev5 + 0.1874×Pris
+Z = 103.9744 - 0.0730×Rev1 - 0.0043×Rev2 - 0.7571×Rev3 - 0.0004×Rev4 - 0.7762×Rev5 + 0.0053×Pris</code></pre>
+  </div>
+  <p>Y’s Rev5 coefficient is about 0.0000306888, so it prints as 0.0000. The raw numbers are in <a href="results/">results/</a>.</p>
+</section>
+
+<section id="files" class="wrap reveal">
+  <h2>Training and Test Files</h2>
+  <p class="sub">The two Excel files are not in this repository. They never were, and they are listed in .gitignore. Place them in data/ under these exact names.</p>
+  <div class="table-wrap">
+    <table class="links-table">
+      <thead><tr><th>File</th><th>Rows</th><th>Direct link</th></tr></thead>
+      <tbody>
+        <tr><td><code>traindata1.xlsx</code></td><td>3,998</td><td><a href="https://github.com/rohaan2802/Machine_Learning/raw/main/Lecture%20%2311/traindata1.xlsx">https://github.com/rohaan2802/Machine_Learning/raw/main/Lecture%20%2311/traindata1.xlsx</a></td></tr>
+        <tr><td><code>testdata1.xlsx</code></td><td>1,002</td><td><a href="https://github.com/rohaan2802/Machine_Learning/raw/main/Lecture%20%2311/testdata1.xlsx">https://github.com/rohaan2802/Machine_Learning/raw/main/Lecture%20%2311/testdata1.xlsx</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>I used the copies from Lecture #11 of my <a href="https://github.com/rohaan2802/Machine_Learning/tree/main/Lecture%20%2311">Machine_Learning</a> repository. A re-run on those files produced the same shapes, the same printed statistics, the same first ten predictions and the same four-decimal test metrics as the original notebook. There is no GitHub Release on this repo.</p>
+</section>
+
+<section id="gallery" class="wrap reveal">
+  <h2>Screenshots</h2>
+  <p class="sub">24 images, every one 1600×1000. Click one to open it at full size.</p>
+  <div class="gallery-tools">
+    <label class="search"><input id="search" type="search" placeholder="Search screenshots" aria-label="Search screenshots"></label>
+    <div class="chips">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-filter="setup" aria-pressed="false">Project and data</button>
+      <button class="chip" type="button" data-filter="fit" aria-pressed="false">Fit and numbers</button>
+      <button class="chip" type="button" data-filter="charts" aria-pressed="false">Charts</button>
+      <button class="chip" type="button" data-filter="web" aria-pressed="false">Website</button>
+    </div>
+  </div>
+  <div class="gallery" id="shot-grid">
+    <figure class="shot" data-cat="setup" data-full="screenshots/01-repo-structure.png"><button type="button" aria-label="Enlarge repository structure"><span class="thumb"><img src="screenshots/01-repo-structure.png" width="1600" height="1000" alt="Repository folder structure" loading="lazy" decoding="async"></span></button><figcaption>1. Repository folder structure<span>The script, notebook, results and website files.</span></figcaption></figure>
+    <figure class="shot" data-cat="setup" data-full="screenshots/02-problem.png"><button type="button" aria-label="Enlarge the problem"><span class="thumb"><img src="screenshots/02-problem.png" width="1600" height="1000" alt="Six joints mapped to end-effector X, Y and Z" loading="lazy" decoding="async"></span></button><figcaption>2. The problem<span>Six joints to end-effector X, Y and Z, one linear model per axis.</span></figcaption></figure>
+    <figure class="shot" data-cat="setup" data-full="screenshots/03-data-schema.png"><button type="button" aria-label="Enlarge training and test tables"><span class="thumb"><img src="screenshots/03-data-schema.png" width="1600" height="1000" alt="Training and test shapes, columns and first rows" loading="lazy" decoding="async"></span></button><figcaption>3. Training and test tables<span>3,998 and 1,002 rows, nine columns.</span></figcaption></figure>
+    <figure class="shot" data-cat="setup" data-full="screenshots/04-train-statistics.png"><button type="button" aria-label="Enlarge training statistics"><span class="thumb"><img src="screenshots/04-train-statistics.png" width="1600" height="1000" alt="Training-set mean, standard deviation, min and max" loading="lazy" decoding="async"></span></button><figcaption>4. Training statistics<span>Means, ranges and the near-constant Rev1 column.</span></figcaption></figure>
+    <figure class="shot" data-cat="setup" data-full="screenshots/05-correlations.png"><button type="button" aria-label="Enlarge correlations"><span class="thumb"><img src="screenshots/05-correlations.png" width="1600" height="1000" alt="Correlations of the six joints with X, Y and Z" loading="lazy" decoding="async"></span></button><figcaption>5. Joint–pose correlations<span>Rev3 with X and Z, Rev4 with Y, Rev5 with Z, Pris with X.</span></figcaption></figure>
+    <figure class="shot" data-cat="fit" data-full="screenshots/06-fit-code.png"><button type="button" aria-label="Enlarge fitting code"><span class="thumb"><img src="screenshots/06-fit-code.png" width="1600" height="1000" alt="Python code that fits three LinearRegression models" loading="lazy" decoding="async"></span></button><figcaption>6. Fitting the three models<span>A separate ordinary-least-squares fit on each axis.</span></figcaption></figure>
+    <figure class="shot" data-cat="fit" data-full="screenshots/07-predictions-head.png"><button type="button" aria-label="Enlarge first predictions"><span class="thumb"><img src="screenshots/07-predictions-head.png" width="1600" height="1000" alt="First ten actual and predicted X, Y and Z values" loading="lazy" decoding="async"></span></button><figcaption>7. First ten test predictions<span>Z tracks closely; Y sample 2 is a visible miss.</span></figcaption></figure>
+    <figure class="shot" data-cat="fit" data-full="screenshots/08-evaluation-metrics.png"><button type="button" aria-label="Enlarge test metrics"><span class="thumb"><img src="screenshots/08-evaluation-metrics.png" width="1600" height="1000" alt="Test-set MSE, RMSE and R-squared for X, Y and Z" loading="lazy" decoding="async"></span></button><figcaption>8. Test metrics<span>Z is the best of the three: R² 0.9787, RMSE 2.0767.</span></figcaption></figure>
+    <figure class="shot" data-cat="fit" data-full="screenshots/09-learned-equations.png"><button type="button" aria-label="Enlarge learned equations"><span class="thumb"><img src="screenshots/09-learned-equations.png" width="1600" height="1000" alt="The three learned linear equations" loading="lazy" decoding="async"></span></button><figcaption>9. Learned equations<span>Intercepts and coefficients, four decimal places.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/10-actual-vs-predicted-x.png"><button type="button" aria-label="Enlarge actual vs predicted for X"><span class="thumb"><img src="screenshots/10-actual-vs-predicted-x.png" width="1600" height="1000" alt="Actual versus predicted scatter plot for X" loading="lazy" decoding="async"></span></button><figcaption>10. Actual vs predicted — X<span>Test points against the identity line. R² 0.8729.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/11-actual-vs-predicted-y.png"><button type="button" aria-label="Enlarge actual vs predicted for Y"><span class="thumb"><img src="screenshots/11-actual-vs-predicted-y.png" width="1600" height="1000" alt="Actual versus predicted scatter plot for Y" loading="lazy" decoding="async"></span></button><figcaption>11. Actual vs predicted — Y<span>Y is the furthest of the three. R² 0.8822.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/12-actual-vs-predicted-z.png"><button type="button" aria-label="Enlarge actual vs predicted for Z"><span class="thumb"><img src="screenshots/12-actual-vs-predicted-z.png" width="1600" height="1000" alt="Actual versus predicted scatter plot for Z" loading="lazy" decoding="async"></span></button><figcaption>12. Actual vs predicted — Z<span>The closest axis. R² 0.9787.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/13-residuals-x.png"><button type="button" aria-label="Enlarge residual plot for X"><span class="thumb"><img src="screenshots/13-residuals-x.png" width="1600" height="1000" alt="Residual plot for X" loading="lazy" decoding="async"></span></button><figcaption>13. Residuals — X<span>Predicted value against residual. Structure remains.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/14-residuals-y.png"><button type="button" aria-label="Enlarge residual plot for Y"><span class="thumb"><img src="screenshots/14-residuals-y.png" width="1600" height="1000" alt="Residual plot for Y" loading="lazy" decoding="async"></span></button><figcaption>14. Residuals — Y<span>Y has the largest test MSE of the three.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/15-residuals-z.png"><button type="button" aria-label="Enlarge residual plot for Z"><span class="thumb"><img src="screenshots/15-residuals-z.png" width="1600" height="1000" alt="Residual plot for Z" loading="lazy" decoding="async"></span></button><figcaption>15. Residuals — Z<span>Bands are still visible, even with R² 0.9787.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/16-coefficients-x.png"><button type="button" aria-label="Enlarge X coefficients"><span class="thumb"><img src="screenshots/16-coefficients-x.png" width="1600" height="1000" alt="Bar chart of the six joint coefficients for X" loading="lazy" decoding="async"></span></button><figcaption>16. Coefficients — X<span>Pris and Rev3 are the largest weights on X.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/17-coefficients-y.png"><button type="button" aria-label="Enlarge Y coefficients"><span class="thumb"><img src="screenshots/17-coefficients-y.png" width="1600" height="1000" alt="Bar chart of the six joint coefficients for Y" loading="lazy" decoding="async"></span></button><figcaption>17. Coefficients — Y<span>Rev4 and Rev2 dominate. Rev5 prints as 0.0000.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/18-coefficients-z.png"><button type="button" aria-label="Enlarge Z coefficients"><span class="thumb"><img src="screenshots/18-coefficients-z.png" width="1600" height="1000" alt="Bar chart of the six joint coefficients for Z" loading="lazy" decoding="async"></span></button><figcaption>18. Coefficients — Z<span>Rev5 and Rev3 dominate. Pris is almost unused.</span></figcaption></figure>
+    <figure class="shot" data-cat="charts" data-full="screenshots/19-joint-ranges.png"><button type="button" aria-label="Enlarge Rev1 and Pris counts"><span class="thumb"><img src="screenshots/19-joint-ranges.png" width="1600" height="1000" alt="Value counts for Rev1 and the prismatic joint" loading="lazy" decoding="async"></span></button><figcaption>19. Rev1 and Pris<span>Rev1 takes two values in training; Pris takes three.</span></figcaption></figure>
+    <figure class="shot" data-cat="web" data-full="screenshots/20-website-home-dark.png"><button type="button" aria-label="Enlarge website home, dark theme"><span class="thumb"><img src="screenshots/20-website-home-dark.png" width="1600" height="1000" alt="Project website home, dark theme" loading="lazy" decoding="async"></span></button><figcaption>20. Website · dark<span>Home page, raspberry and gold dark theme.</span></figcaption></figure>
+    <figure class="shot" data-cat="web" data-full="screenshots/21-website-home-light.png"><button type="button" aria-label="Enlarge website home, light theme"><span class="thumb"><img src="screenshots/21-website-home-light.png" width="1600" height="1000" alt="Project website home, light theme" loading="lazy" decoding="async"></span></button><figcaption>21. Website · light<span>The same home page in the light theme.</span></figcaption></figure>
+    <figure class="shot" data-cat="web" data-full="screenshots/22-website-phone.png"><button type="button" aria-label="Enlarge website phone layout"><span class="thumb"><img src="screenshots/22-website-phone.png" width="1600" height="1000" alt="Project website on a 390-pixel-wide phone" loading="lazy" decoding="async"></span></button><figcaption>22. Website · phone<span>390-pixel-wide dark layout, stats visible.</span></figcaption></figure>
+    <figure class="shot" data-cat="web" data-full="screenshots/23-website-results.png"><button type="button" aria-label="Enlarge website results"><span class="thumb"><img src="screenshots/23-website-results.png" width="1600" height="1000" alt="Website results section, test metrics" loading="lazy" decoding="async"></span></button><figcaption>23. Website · results<span>Test metrics for X, Y and Z.</span></figcaption></figure>
+    <figure class="shot" data-cat="web" data-full="screenshots/24-website-how-to-run.png"><button type="button" aria-label="Enlarge website how to run"><span class="thumb"><img src="screenshots/24-website-how-to-run.png" width="1600" height="1000" alt="Website how-to-run section" loading="lazy" decoding="async"></span></button><figcaption>24. Website · how to run<span>Create a virtualenv, install, and run src/fit_mlr.py.</span></figcaption></figure>
+  </div>
+  <p id="no-results" class="empty" role="status">No matching screenshots.</p>
+</section>
+
+<section id="structure" class="wrap reveal">
+  <h2>Folder Structure</h2>
+  <pre class="tree"><code>Linear_Regression/
+├── notebooks/multiple_linear_regression.ipynb
+├── src/fit_mlr.py
+├── data/README.md            place the two Excel files here (gitignored)
+├── results/                  metrics, equations, first ten predictions
+├── screenshots/              24 images, 1600×1000
+├── assets/                   website CSS, JS and favicon
+├── index.html
+├── requirements.txt
+├── LICENSE
+└── README.md</code></pre>
+</section>
+
+<section id="run" class="wrap reveal">
+  <h2>How to run</h2>
+  <p class="sub">Python 3, with the packages in <a href="requirements.txt">requirements.txt</a>. Put the two Excel files in <code>data/</code> first; names and links are in <a href="data/README.md">data/README.md</a>.</p>
+  <h3>Linux / macOS</h3>
+  <div class="code-wrap">
+    <button class="copy" type="button">Copy</button>
+    <pre class="code"><code>git clone https://github.com/rohaan2802/Linear_Regression.git
+cd Linear_Regression
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 src/fit_mlr.py</code></pre>
+  </div>
+  <h3>Windows</h3>
+  <div class="code-wrap">
+    <button class="copy" type="button">Copy</button>
+    <pre class="code"><code>python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python src\fit_mlr.py</code></pre>
+  </div>
+  <p>That prints the training statistics, the correlations, the coefficients, the test metrics and the three equations, and writes files under <code>results/</code>. Optional flags: <code>--data-dir</code> and <code>--results-dir</code>. The same steps are in <a href="notebooks/multiple_linear_regression.ipynb">notebooks/multiple_linear_regression.ipynb</a>.</p>
+</section>
+
+<section id="license" class="wrap reveal">
+  <h2>License</h2>
+  <p>The code in this repository is under the <a href="LICENSE">MIT License</a>, Copyright (c) 2026 Mohammad Rohaan.</p>
+</section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>Mohammad Rohaan</strong> · 22I-2327</p>
+    <p><a href="LICENSE">MIT License</a> · <a href="https://github.com/rohaan2802">github.com/rohaan2802</a> · <a href="mailto:m.rohaanarshad@gmail.com">m.rohaanarshad@gmail.com</a></p>
+  </div>
+</footer>
+<button class="icon-btn to-top" id="to-top" tabindex="-1" type="button" aria-label="Back to top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+<div class="lb" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <button class="lb-btn close" type="button" aria-label="Close">×</button>
+  <button class="lb-btn prev" type="button" aria-label="Previous">‹</button>
+  <button class="lb-btn next" type="button" aria-label="Next">›</button>
+  <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="1600" height="1000">
+  <p></p>
+  <a class="lb-original" href="#" target="_blank" rel="noopener">Open original</a>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
