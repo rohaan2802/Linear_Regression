@@ -94,17 +94,17 @@
     <button class="copy" type="button">Copy</button>
     <pre class="code"><code>coord = b0 + b1*Rev1 + b2*Rev2 + b3*Rev3 + b4*Rev4 + b5*Rev5 + b6*Pris</code></pre>
   </div>
-  <p>Each axis is a separate <code>sklearn.linear_model.LinearRegression</code> fit (ordinary least squares, intercept on, no feature scaling). There is no shared multi-output estimator. The Excel files already come as a train/test split — 3,998 and 1,002 rows, nine columns — so I did not call <code>train_test_split</code>. They are not stored in this repository; names and links are in <a href="data/README.md">data/README.md</a>.</p>
-  <p>I re-ran the fit from <a href="src/fit_mlr.py">src/fit_mlr.py</a>. The printed test metrics (four decimal places) and the first ten predictions match the original notebook, which is in <a href="notebooks/multiple_linear_regression.ipynb">notebooks/multiple_linear_regression.ipynb</a>.</p>
+  <p>Each axis is a separate <code>sklearn.<wbr>linear_model.<wbr>LinearRegression</code> fit (ordinary least squares, intercept on, no feature scaling). There is no shared multi-output estimator. The Excel files already come as a train/test split — 3,998 and 1,002 rows, nine columns — so I did not call <code>train_test_split</code>. They are not stored in this repository; names and links are in <a href="data/README.md">data/<wbr>README.md</a>.</p>
+  <p>I re-ran the fit from <a href="src/fit_mlr.py">src/fit_mlr.py</a>. The printed test metrics (four decimal places) and the first ten predictions match the original notebook, which is in <a href="notebooks/multiple_linear_regression.ipynb">notebooks/<wbr>multiple_linear_<wbr>regression.ipynb</a>.</p>
 </section>
 
 <section id="inside" class="wrap reveal">
   <h2>What's Inside</h2>
   <p class="sub">The notebook, the runnable script, the result files, and the website.</p>
   <div class="grid">
-    <div class="card"><span class="tag">Notebook</span><h3>multiple_linear_regression.ipynb</h3><p>The cleaned walkthrough: load the two tables, print statistics and correlations, fit the three models, and plot the charts.</p></div>
+    <div class="card"><span class="tag">Notebook</span><h3>multiple_linear_<wbr>regression.ipynb</h3><p>The cleaned walkthrough: load the two tables, print statistics and correlations, fit the three models, and plot the charts.</p></div>
     <div class="card"><span class="tag">Script</span><h3>src/fit_mlr.py</h3><p>The same ordinary-least-squares fit, runnable from the command line. It prints the report and writes the files under results/.</p></div>
-    <div class="card"><span class="tag">Data</span><h3>data/README.md</h3><p>File names, row counts, and where to get the two Excel files. The spreadsheets themselves are gitignored.</p></div>
+    <div class="card"><span class="tag">Data</span><h3>data/<wbr>README.md</h3><p>File names, row counts, and where to get the two Excel files. The spreadsheets themselves are gitignored.</p></div>
     <div class="card"><span class="tag">Results</span><h3>results/</h3><p>metrics.csv, equations.txt, predictions_head.csv, and the figures from a fresh run that matches the notebook.</p></div>
     <div class="card"><span class="tag">Screenshots</span><h3>screenshots/</h3><p>24 images, all 1600×1000, covering the data, the fit, the charts and this website.</p></div>
     <div class="card"><span class="tag">Website</span><h3>index.html</h3><p>This page. Raspberry and gold, with a dark theme and a light theme, built to be read on a phone as well as a desktop.</p></div>
@@ -153,10 +153,10 @@
   <h2>How the Models Are Fitted</h2>
   <p class="sub">The work is in <a href="src/fit_mlr.py">src/fit_mlr.py</a> and in the notebook. The steps are the same in both.</p>
   <div class="grid">
-    <div class="card"><span class="tag">1</span><h3>Load the two tables</h3><p>Read traindata1.xlsx and testdata1.xlsx. If either file is missing, the script stops and points at data/README.md.</p></div>
+    <div class="card"><span class="tag">1</span><h3>Load the two tables</h3><p>Read traindata1.xlsx and testdata1.xlsx. If either file is missing, the script stops and points at data/<wbr>README.md.</p></div>
     <div class="card"><span class="tag">2</span><h3>Look at the data</h3><p>Print the shapes, the training statistics and the joint–pose correlations.</p></div>
     <div class="card"><span class="tag">3</span><h3>Fit one model per axis</h3><p>For X, Y and Z, fit LinearRegression() on the six joints, predict on the test set, and compute MSE, RMSE and R².</p></div>
-    <div class="card"><span class="tag">4</span><h3>Write the report</h3><p>Print the equations and write results/metrics.csv, results/equations.txt and results/predictions_head.csv.</p></div>
+    <div class="card"><span class="tag">4</span><h3>Write the report</h3><p>Print the equations and write results/<wbr>metrics.csv, results/<wbr>equations.txt and results/<wbr>predictions_head.csv.</p></div>
   </div>
   <p>The sklearn estimator is used with its defaults for this model: the intercept is fitted, and the joints are not standardised. I did not add regularisation, polynomial terms, or a second model family. The point of the exercise is this linear baseline.</p>
 </section>
@@ -274,7 +274,7 @@ Z = 103.9744 - 0.0730×Rev1 - 0.0043×Rev2 - 0.7571×Rev3 - 0.0004×Rev4 - 0.776
 
 <section id="run" class="wrap reveal">
   <h2>How to run</h2>
-  <p class="sub">Python 3, with the packages in <a href="requirements.txt">requirements.txt</a>. Put the two Excel files in <code>data/</code> first; names and links are in <a href="data/README.md">data/README.md</a>.</p>
+  <p class="sub">Python 3, with the packages in <a href="requirements.txt">requirements.txt</a>. Put the two Excel files in <code>data/</code> first; names and links are in <a href="data/README.md">data/<wbr>README.md</a>.</p>
   <h3>Linux / macOS</h3>
   <div class="code-wrap">
     <button class="copy" type="button">Copy</button>
@@ -293,7 +293,7 @@ python3 src/fit_mlr.py</code></pre>
 pip install -r requirements.txt
 python src\fit_mlr.py</code></pre>
   </div>
-  <p>That prints the training statistics, the correlations, the coefficients, the test metrics and the three equations, and writes files under <code>results/</code>. Optional flags: <code>--data-dir</code> and <code>--results-dir</code>. The same steps are in <a href="notebooks/multiple_linear_regression.ipynb">notebooks/multiple_linear_regression.ipynb</a>.</p>
+  <p>That prints the training statistics, the correlations, the coefficients, the test metrics and the three equations, and writes files under <code>results/</code>. Optional flags: <code>--data-dir</code> and <code>--results-dir</code>. The same steps are in <a href="notebooks/multiple_linear_regression.ipynb">notebooks/<wbr>multiple_linear_<wbr>regression.ipynb</a>.</p>
 </section>
 
 <section id="license" class="wrap reveal">
